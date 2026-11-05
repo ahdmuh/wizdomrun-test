@@ -6,12 +6,37 @@ from dotenv import load_dotenv
 from langchain_community.document_loaders import PyPDFLoader
 
 load_dotenv()
-api_key = os.getenv("OPEN_AI_KEY", None)
+SYSTEM_PROMPT = "You are a helpful research and analysis assistant"
+# LLM_PROVIDER=anthropic runs real-model tests on Claude; openai (default) also serves the mock LLM
+provider = os.getenv("LLM_PROVIDER", "openai")
+model = os.getenv("LLM_MODEL", "gpt-4o-mini")
 
-if api_key is None:
-    raise ValueError("OPEN_AI_KEY environment variable not set.")
+if provider == "anthropic":
+    import anthropic
+    # Reads ANTHROPIC_API_KEY from the environment
+    anthropic_client = anthropic.Anthropic()
+else:
+    api_key = os.getenv("OPEN_AI_KEY", None)
 
-client = openai.OpenAI(api_key=api_key)
+    if api_key is None:
+        raise ValueError("OPEN_AI_KEY environment variable not set.")
+
+    # OPENAI_BASE_URL (read by the client) can point this at any OpenAI-compatible server, e.g. the mock LLM
+    client = openai.OpenAI(api_key=api_key)
+
+def complete_with_anthropic(prompt):
+    """Run the question prompt on Claude and return the reply text."""
+    response = anthropic_client.messages.create(
+        model=model,
+        max_tokens=16000,
+        system=SYSTEM_PROMPT,
+        messages=[{"role": "user", "content": prompt}],
+        output_config={"effort": os.getenv("LLM_EFFORT", "low")},
+    )
+    if response.stop_reason == "refusal":
+        category = response.stop_details.category if response.stop_details else None
+        raise RuntimeError(f"Model declined to generate questions (category: {category})")
+    return "".join(block.text for block in response.content if block.type == "text")
 
 def load_paper(file_path):
     loader = PyPDFLoader(file_path)
@@ -41,9 +66,11 @@ def create_qa(context, num_q, difficulty, previous_questions):
 
     Ensure that the correct answer appears randomly in different options A, B, C, or D rather than just at position B. Let's begin:
     """
+    if provider == "anthropic":
+        return complete_with_anthropic(q_a_prompt)
     response = client.chat.completions.create(
-        model="gpt-4o-mini",
-        messages=[{"role": "system", "content": "You are a helpful research and analysis assistant"},
+        model=model,
+        messages=[{"role": "system", "content": SYSTEM_PROMPT},
                   {"role": "user", "content": q_a_prompt}]
     )
     return response.choices[0].message.content
