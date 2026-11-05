@@ -1,0 +1,128 @@
+"""Summarize one experiment: per factor level and request type, the mean, p95 and error rate
+of each repetition, then the mean across repetitions with a 95% confidence interval.
+
+Reads   results/<experiment>/<level>/rep*/requests.csv   (written by loadgen/common.py)
+Writes  results/<experiment>/summary.csv and results/<experiment>/<request>.png
+
+    python3 analysis/summarize.py llm-concurrency
+    python3 analysis/summarize.py db-scale --warmup 30 --x-label "Campaigns in DB"
+"""
+import argparse
+import math
+import os
+import re
+import sys
+
+import matplotlib
+
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt  # noqa: E402
+import pandas as pd  # noqa: E402
+
+RESULTS_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "results")
+# Two-sided 95% Student t critical values by degrees of freedom; repetitions are few, so z = 1.96 would understate the interval
+T_95 = {1: 12.706, 2: 4.303, 3: 3.182, 4: 2.776, 5: 2.571, 6: 2.447, 7: 2.365, 8: 2.306, 9: 2.262,
+        10: 2.228, 15: 2.131, 20: 2.086, 30: 2.042}
+
+
+def t_critical(degrees):
+    """Return the t value for the largest tabulated degrees of freedom not above degrees."""
+    assert degrees >= 1
+    return T_95[max(d for d in T_95 if d <= degrees)]
+
+
+def summarize_repetition(path, warmup_s):
+    """Per request name: count, throughput, mean, p95, p99 and error rate for one repetition."""
+    frame = pd.read_csv(path)
+    if frame.empty:
+        return pd.DataFrame()
+    start, end = frame["end_time"].min(), frame["end_time"].max()
+    window = frame[frame["end_time"] >= start + warmup_s]
+    measured_s = max(end - (start + warmup_s), 1.0)
+    rows = []
+    for name, group in window.groupby("name"):
+        ok = group[group["ok"] == 1]["response_time_ms"]
+        rows.append({
+            "name": name,
+            "requests": len(group),
+            "throughput_per_s": len(ok) / measured_s,
+            "mean_ms": ok.mean() if len(ok) else math.nan,
+            "p95_ms": ok.quantile(0.95) if len(ok) else math.nan,
+            "p99_ms": ok.quantile(0.99) if len(ok) else math.nan,
+            "error_rate": 1 - len(ok) / len(group),
+        })
+    return pd.DataFrame(rows)
+
+
+def load_experiment(experiment_dir, warmup_s):
+    """Collect every repetition of every level into one table."""
+    tables = []
+    for level in sorted(os.listdir(experiment_dir)):
+        level_dir = os.path.join(experiment_dir, level)
+        if not os.path.isdir(level_dir):
+            continue
+        for rep in sorted(os.listdir(level_dir)):
+            path = os.path.join(level_dir, rep, "requests.csv")
+            if os.path.isfile(path):
+                table = summarize_repetition(path, warmup_s)
+                tables.append(table.assign(level=level, rep=rep))
+    if not tables:
+        sys.exit(f"no requests.csv files under {experiment_dir}")
+    return pd.concat(tables, ignore_index=True)
+
+
+def aggregate(per_rep):
+    """Mean of each metric across repetitions, with the 95% CI half-width."""
+    metrics = ["throughput_per_s", "mean_ms", "p95_ms", "p99_ms", "error_rate"]
+    rows = []
+    for (level, name), group in per_rep.groupby(["level", "name"]):
+        row = {"level": level, "name": name, "repetitions": len(group), "requests": int(group["requests"].sum())}
+        for metric in metrics:
+            values = group[metric].dropna()
+            count = len(values)
+            row[metric] = values.mean()
+            row[f"{metric}_ci95"] = t_critical(count - 1) * values.std(ddof=1) / math.sqrt(count) if count > 1 else math.nan
+        rows.append(row)
+    summary = pd.DataFrame(rows)
+    numeric = pd.to_numeric(summary["level"], errors="coerce")
+    return summary.assign(sort_key=numeric.fillna(0)).sort_values(["name", "sort_key", "level"]).drop(columns="sort_key")
+
+
+def plot(summary, experiment_dir, x_label):
+    """One chart per request type: mean latency with 95% CI bars, plus mean p95."""
+    for name, group in summary.groupby("name"):
+        figure, axis = plt.subplots(figsize=(6, 4))
+        axis.errorbar(group["level"], group["mean_ms"], yerr=group["mean_ms_ci95"], marker="o", capsize=4, label="mean")
+        axis.errorbar(group["level"], group["p95_ms"], yerr=group["p95_ms_ci95"], marker="s", capsize=4, label="p95")
+        axis.set_xlabel(x_label)
+        axis.set_ylabel("Response time (ms)")
+        axis.set_title(name)
+        axis.grid(alpha=0.3)
+        axis.legend()
+        figure.tight_layout()
+        file_name = re.sub(r"[^A-Za-z0-9]+", "_", name).strip("_") + ".png"
+        figure.savefig(os.path.join(experiment_dir, file_name), dpi=150)
+        plt.close(figure)
+
+
+def main():
+    """Parse arguments, summarize the experiment and write the CSV and charts."""
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("experiment", help="folder name under results/")
+    parser.add_argument("--warmup", type=float, default=30, help="seconds dropped from the start of each run")
+    parser.add_argument("--x-label", default="Factor level")
+    args = parser.parse_args()
+    if args.warmup < 0:
+        sys.exit("--warmup must not be negative")
+
+    experiment_dir = os.path.join(RESULTS_DIR, args.experiment)
+    if not os.path.isdir(experiment_dir):
+        sys.exit(f"{experiment_dir} does not exist")
+    summary = aggregate(load_experiment(experiment_dir, args.warmup))
+    summary.to_csv(os.path.join(experiment_dir, "summary.csv"), index=False, float_format="%.3f")
+    plot(summary, experiment_dir, args.x_label)
+    print(summary.to_string(index=False, float_format=lambda v: f"{v:.1f}"))
+
+
+if __name__ == "__main__":
+    main()
