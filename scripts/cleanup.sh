@@ -57,14 +57,16 @@ uninstall_docker()
 {
     local host=$1
     ssh -o BatchMode=yes "$host" "set -e
-        sudo apt-get purge -y -qq docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin docker-ce-rootless-extras > /dev/null
+        sudo apt-get purge -y -qq docker-ce docker-ce-cli containerd.io \
+            docker-buildx-plugin docker-compose-plugin docker-ce-rootless-extras > /dev/null
         sudo apt-get autoremove -y -qq > /dev/null
         sudo rm -rf /var/lib/docker /var/lib/containerd /etc/docker
         sudo rm -f /etc/apt/sources.list.d/docker.list /etc/apt/keyrings/docker.asc
         echo \"$host: Docker Engine removed\""
 }
 
-echo "This removes the WizdomRun test harness from $SERVER and $LOAD, including all database data and results stored there. Copy results off loadgen first."
+echo "This removes the WizdomRun test harness from $SERVER and $LOAD,"
+echo "including all database data and results stored there. Copy results off $LOAD first."
 if (( UNINSTALL_DOCKER )); then
     echo "It also uninstalls Docker Engine from both machines."
 fi
