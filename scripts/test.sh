@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # Run one factor level several times and keep the raw data (load machine)
-#   HOST=... USERS=5 scripts/run_experiment.sh campaign|gameplay <experiment> <level> [reps] [seconds]
+#   HOST=... USERS=5 scripts/test.sh campaign|gameplay <experiment> <level> [reps] [seconds]
 # Optional: SERVER_SSH (samples server CPU/memory), SERVER_DIR, STOP_TIMEOUT, COOLDOWN_S
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-WORKLOAD=${1:?usage: run_experiment.sh <workload> <experiment> <level> [repetitions] [duration_s]}
+WORKLOAD=${1:?usage: test.sh <workload> <experiment> <level> [repetitions] [duration_s]}
 EXPERIMENT=${2:?missing experiment name}
 LEVEL=${3:?missing level}
 REPETITIONS=${4:-3}
@@ -20,12 +20,12 @@ if [ "$WORKLOAD" = "campaign" ]; then
 fi
 
 if [ ! -f "$LOCUST_FILE" ]; then
-    echo "run_experiment.sh: no workload '$WORKLOAD' ($LOCUST_FILE not found)" >&2
+    echo "test.sh: no workload '$WORKLOAD' ($LOCUST_FILE not found)" >&2
     exit 1
 fi
 # Any HTTP response means the backend is up
 if ! curl -sS --max-time 5 -o /dev/null "$HOST/"; then
-    echo "run_experiment.sh: backend at $HOST is not reachable" >&2
+    echo "test.sh: backend at $HOST is not reachable" >&2
     exit 1
 fi
 

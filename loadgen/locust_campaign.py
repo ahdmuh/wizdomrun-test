@@ -22,7 +22,7 @@ if CAMPAIGN_LENGTH not in CAMPAIGN_LENGTHS:
 if SEED_USERS <= 0 or REQUEST_TIMEOUT <= 0:
     raise SystemExit("SEED_USERS and REQUEST_TIMEOUT must be positive")
 if not os.path.isfile(NOTES_PDF):
-    raise SystemExit(f"{NOTES_PDF} not found; generate it with: python3 loadgen/make_notes_pdf.py")
+    raise SystemExit(f"{NOTES_PDF} not found; generate it with: python3 loadgen/notes.py")
 
 with open(NOTES_PDF, "rb") as f:
     PDF_BYTES = f.read()

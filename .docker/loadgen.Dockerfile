@@ -1,4 +1,4 @@
-# Locust, analysis libraries and the tools run_experiment.sh calls
+# Locust, analysis libraries and the tools test.sh calls
 FROM python:3.12-slim
 
 RUN apt-get update \

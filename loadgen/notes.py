@@ -1,6 +1,6 @@
 """Write loadgen/notes/notes_<pages>p.pdf study notes with fixed text (default 1, 10 and 50 pages).
 
-    python3 loadgen/make_notes_pdf.py [page counts]
+    python3 loadgen/notes.py [page counts]
 """
 import os
 import random
