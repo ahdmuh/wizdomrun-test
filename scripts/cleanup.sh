@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
 # Remove the harness, its data and the sampler key from both machines
-#   scripts/cleanup.sh [--uninstall-docker] [--yes]
+#   scripts/cleanup.sh <server-ssh> <load-ssh> [--uninstall-docker] [--yes]
 set -euo pipefail
 
-SERVER=${SERVER_SSH_ALIAS:-server}
-LOAD=${LOAD_SSH_ALIAS:-loadgen}
+SERVER=${1:?usage: cleanup.sh <server-ssh> <load-ssh> [--uninstall-docker] [--yes]}
+LOAD=${2:?usage: cleanup.sh <server-ssh> <load-ssh> [--uninstall-docker] [--yes]}
+shift 2
 REMOTE_DIR=wizdomrun-perf
 KEY_COMMENT=wizdomrun-perf-sampler
 UNINSTALL_DOCKER=0

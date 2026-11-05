@@ -1,5 +1,5 @@
 # Load generator, standalone Docker on the load machine; experiments run through docker compose exec
-# docker compose -f .docker/loadgen-compose.yml up -d --build
+# docker compose --env-file .env -f .docker/loadgen-compose.yml up -d --build
 name: wizdomrun-loadgen
 
 services:
@@ -12,15 +12,15 @@ services:
     init: true
     # Host user, so results stay editable
     user: "1000:1000"
-    # Avoids a NAT hop
-    network_mode: host
+    # Fixed name so logs never carry the machine's hostname
+    hostname: loadgen
     volumes:
       - ..:/work
       # Can only run scripts/sample_stats.sh on the server
       - ${SAMPLER_KEY:-~/.ssh/wizdomrun_sampler}:/home/runner/.ssh/id_ed25519:ro
       - ${SAMPLER_KNOWN_HOSTS:-~/.ssh/wizdomrun_sampler_known_hosts}:/home/runner/.ssh/known_hosts:ro
     environment:
-      HOST: ${HOST:-http://server:5000}
-      SERVER_SSH: ${SERVER_SSH:-user@server}
+      HOST: ${HOST:?set HOST in .env}
+      SERVER_SSH: ${SERVER_SSH:-}
     cpus: 4
     mem_limit: 4g
