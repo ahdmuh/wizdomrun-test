@@ -1,4 +1,4 @@
-"""Summarize one experiment: per factor level and request type, the mean, p95 and error rate
+"""Summarize one experiment: per factor level and request type, the mean, median, spread, p95 and error rate
 of each repetition, then the mean across repetitions with a 95% confidence interval.
 
 Reads   results/<experiment>/<level>/rep*/requests.csv   (written by loadgen/common.py)
@@ -47,6 +47,8 @@ def summarize_repetition(path, warmup_s):
             "requests": len(group),
             "throughput_per_s": len(ok) / measured_s,
             "mean_ms": ok.mean() if len(ok) else math.nan,
+            "median_ms": ok.median() if len(ok) else math.nan,
+            "std_ms": ok.std(ddof=1) if len(ok) > 1 else math.nan,
             "p95_ms": ok.quantile(0.95) if len(ok) else math.nan,
             "p99_ms": ok.quantile(0.99) if len(ok) else math.nan,
             "error_rate": 1 - len(ok) / len(group),
@@ -73,7 +75,7 @@ def load_experiment(experiment_dir, warmup_s):
 
 def aggregate(per_rep):
     """Mean of each metric across repetitions, with the 95% CI half-width."""
-    metrics = ["throughput_per_s", "mean_ms", "p95_ms", "p99_ms", "error_rate"]
+    metrics = ["throughput_per_s", "mean_ms", "median_ms", "std_ms", "p95_ms", "p99_ms", "error_rate"]
     rows = []
     for (level, name), group in per_rep.groupby(["level", "name"]):
         row = {"level": level, "name": name, "repetitions": len(group), "requests": int(group["requests"].sum())}
