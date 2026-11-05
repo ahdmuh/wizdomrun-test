@@ -1,11 +1,5 @@
-# Load generator: standalone Docker on the load machine (not the server).
-# The container idles until an experiment is started inside it, and stays up until stopped.
-#
-#   docker compose -f .docker/loadgen-compose.yml up -d --build
-#   docker compose -f .docker/loadgen-compose.yml exec -e HOST=http://server:5000 loadgen \
-#       scripts/run_experiment.sh campaign llm-concurrency 5 3 300
-#   docker compose -f .docker/loadgen-compose.yml exec loadgen python analysis/summarize.py llm-concurrency
-#   docker compose -f .docker/loadgen-compose.yml down
+# Load generator, standalone Docker on the load machine; experiments run through docker compose exec
+# docker compose -f .docker/loadgen-compose.yml up -d --build
 name: wizdomrun-loadgen
 
 services:
@@ -16,13 +10,13 @@ services:
     restart: unless-stopped
     command: ["sleep", "infinity"]
     init: true
-    # Run as the host user (uid 1000, "runner" in the image) so results stay editable on the host
+    # Host user, so results stay editable
     user: "1000:1000"
-    # Host networking avoids an extra NAT hop between Locust and the backend
+    # Avoids a NAT hop
     network_mode: host
     volumes:
       - ..:/work
-      # Key that can only run scripts/sample_stats.sh on the server (forced command in its authorized_keys)
+      # Can only run scripts/sample_stats.sh on the server
       - ${SAMPLER_KEY:-~/.ssh/wizdomrun_sampler}:/home/runner/.ssh/id_ed25519:ro
       - ${SAMPLER_KNOWN_HOSTS:-~/.ssh/wizdomrun_sampler_known_hosts}:/home/runner/.ssh/known_hosts:ro
     environment:

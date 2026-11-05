@@ -1,6 +1,5 @@
 #!/bin/sh
-# Create tables from the SQLAlchemy models (no-op if they exist), then start gunicorn
-# the same way production does (Procfile: gunicorn -w 4).
+# Create tables if missing, then start gunicorn as production does
 set -e
 
 python - <<'EOF'

@@ -1,8 +1,4 @@
-"""Shared Locust setup: writes one CSV row per request so the analysis can compute means,
-percentiles and confidence intervals from raw data (Locust's own CSVs keep only aggregates).
-
-Output: $RESULT_DIR/requests.csv  (RESULT_DIR defaults to results/adhoc)
-"""
+"""Write one CSV row per Locust request to $RESULT_DIR/requests.csv."""
 import csv
 import os
 import time

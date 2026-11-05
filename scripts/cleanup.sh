@@ -1,10 +1,6 @@
 #!/usr/bin/env bash
-# Remove everything the test harness put on the server and the load machine. Run from a machine
-# that can ssh to both (the SSH aliases default to server and loadgen).
-#   scripts/cleanup.sh                     remove containers, images, volumes, the repo copies and the sampler key
-#   scripts/cleanup.sh --uninstall-docker  also purge Docker Engine and its apt repository from both machines
-#   scripts/cleanup.sh --yes               skip the confirmation prompt
-#
+# Remove the harness, its data and the sampler key from both machines
+#   scripts/cleanup.sh [--uninstall-docker] [--yes]
 set -euo pipefail
 
 SERVER=${SERVER_SSH_ALIAS:-server}

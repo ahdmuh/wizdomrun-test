@@ -1,9 +1,4 @@
-"""Mock of the OpenAI chat-completions endpoint for WizdomRun load tests.
-
-Replies in exactly the text format llm/qa_app.py parses, after a fixed delay per call, so
-results stay repeatable and free of rate limits. Standard library only. Every request runs on
-its own thread, so the mock never becomes the bottleneck it is meant to stand in for.
-"""
+"""Mock OpenAI chat-completions endpoint that returns questions in qa_app.py's format after a fixed delay."""
 import itertools
 import json
 import os
@@ -19,7 +14,7 @@ DELAY_PER_KCHAR_S = float(os.getenv("MOCK_DELAY_PER_KCHAR_S", "0"))
 PORT = int(os.getenv("PORT", "8081"))
 MAX_QUESTIONS = 100
 
-# qa_app.py strips every "Q" and ":" from the question line, so generated text avoids both
+# qa_app.py strips "Q" and ":" from question lines
 WORDS = ("cell membrane enzyme protein energy gradient osmosis diffusion nucleus ribosome "
          "glucose oxygen carbon photosynthesis respiration mitochondria transport signal").split()
 
@@ -32,7 +27,7 @@ def make_questions(question_count, difficulty):
     assert 0 < question_count <= MAX_QUESTIONS
     blocks = []
     for index in range(1, question_count + 1):
-        # A global counter keeps every question unique; qa_app.py drops duplicates
+        # Unique text; qa_app.py drops duplicates
         with counter_lock:
             serial = next(question_counter)
         topic = " ".join(random.sample(WORDS, 3))
@@ -76,7 +71,7 @@ class MockHandler(BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
 
     def log_message(self, format, *args):
-        """Stay quiet; the backend's access log already records every campaign request."""
+        """Silence per-request logging."""
 
     def send_json(self, status, payload):
         """Send payload as a JSON response with the given status code."""

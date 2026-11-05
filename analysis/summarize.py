@@ -1,11 +1,6 @@
-"""Summarize one experiment: per factor level and request type, the mean, median, spread, p95 and error rate
-of each repetition, then the mean across repetitions with a 95% confidence interval.
+"""Summarize results/<experiment>/: per level and request, mean, median, p95 and error rate with 95% CIs.
 
-Reads   results/<experiment>/<level>/rep*/requests.csv   (written by loadgen/common.py)
-Writes  results/<experiment>/summary.csv and results/<experiment>/<request>.png
-
-    python3 analysis/summarize.py llm-concurrency
-    python3 analysis/summarize.py db-scale --warmup 30 --x-label "Campaigns in DB"
+    python3 analysis/summarize.py <experiment> [--warmup 30] [--x-label LABEL]
 """
 import argparse
 import math
@@ -20,7 +15,7 @@ import matplotlib.pyplot as plt  # noqa: E402
 import pandas as pd  # noqa: E402
 
 RESULTS_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "results")
-# Two-sided 95% Student t critical values by degrees of freedom; repetitions are few, so z = 1.96 would understate the interval
+# Two-sided 95% t values; few repetitions, so z would understate the interval
 T_95 = {1: 12.706, 2: 4.303, 3: 3.182, 4: 2.776, 5: 2.571, 6: 2.447, 7: 2.365, 8: 2.306, 9: 2.262,
         10: 2.228, 15: 2.131, 20: 2.086, 30: 2.042}
 

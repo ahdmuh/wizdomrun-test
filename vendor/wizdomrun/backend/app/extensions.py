@@ -5,7 +5,7 @@ from firebase_admin import auth, credentials
 from flask_sqlalchemy import SQLAlchemy
 from flask_migrate import Migrate
 
-# Performance testing only: AUTH_BYPASS=1 skips Firebase entirely (see firebase_auth.py)
+# Load tests only: skip Firebase
 AUTH_BYPASS = os.environ.get("AUTH_BYPASS") == "1"
 
 if not AUTH_BYPASS:

@@ -1,4 +1,4 @@
--- "Before" condition for the index experiment: the schema exactly as WizdomRun ships it.
+-- Index experiment, before: the schema as shipped
 DROP INDEX IF EXISTS ix_questions_campaign;
 DROP INDEX IF EXISTS ix_answers_question;
 DROP INDEX IF EXISTS ix_campaign_user;

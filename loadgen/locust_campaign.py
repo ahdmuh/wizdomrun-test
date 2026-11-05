@@ -1,14 +1,6 @@
-"""Workload 1: campaign generation (the LLM path).
+"""Campaign generation workload: create a campaign, then upload notes.
 
-Each simulated user loops: create a campaign, then upload notes so the backend makes the
-3 LLM calls and stores the questions. Concurrency = number of Locust users (-u).
-
-Settings (environment variables):
-  CAMPAIGN_LENGTH  quest | odyssey | saga          (default quest)
-  NOTES_PDF        path to the notes PDF to upload (default notes/notes_1p.pdf)
-  SEED_USERS       users that exist in the DB; seed first with scripts/seed.sh (default 100)
-  SAME_FILENAME    1 = every upload is named notes.pdf, to reproduce the /tmp collision bug
-  REQUEST_TIMEOUT  seconds before a generation counts as failed (default 120)
+Env: CAMPAIGN_LENGTH, NOTES_PDF, SEED_USERS, SAME_FILENAME, REQUEST_TIMEOUT
 """
 import itertools
 import os

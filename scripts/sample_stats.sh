@@ -1,8 +1,6 @@
 #!/usr/bin/env bash
-# Print CPU and memory of every container as CSV for a fixed time. Run on the server.
+# Print container CPU and memory as CSV, about every 2 s (server)
 #   scripts/sample_stats.sh <seconds> > resources.csv
-# run_experiment.sh starts this over SSH with the same duration as the Locust run.
-# One docker stats call takes about a second, so samples land roughly every 2 s.
 set -euo pipefail
 
 DURATION=${1:?usage: sample_stats.sh <seconds>}

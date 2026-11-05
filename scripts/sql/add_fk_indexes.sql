@@ -1,5 +1,4 @@
--- "After" condition for the index experiment: index the foreign keys the app filters on.
--- PostgreSQL does not create these automatically, and WizdomRun's schema has none.
+-- Index experiment, after: foreign keys the app filters on (WizdomRun has none)
 CREATE INDEX IF NOT EXISTS ix_questions_campaign ON questions ("campaignID");
 CREATE INDEX IF NOT EXISTS ix_answers_question ON answers ("questionID");
 CREATE INDEX IF NOT EXISTS ix_campaign_user ON campaign ("userID");

@@ -7,7 +7,7 @@ from langchain_community.document_loaders import PyPDFLoader
 
 load_dotenv()
 SYSTEM_PROMPT = "You are a helpful research and analysis assistant"
-# LLM_PROVIDER=anthropic runs real-model tests on Claude; openai (default) also serves the mock LLM
+# anthropic for real-model runs; openai also serves the mock
 provider = os.getenv("LLM_PROVIDER", "openai")
 model = os.getenv("LLM_MODEL", "gpt-4o-mini")
 
@@ -21,7 +21,7 @@ else:
     if api_key is None:
         raise ValueError("OPEN_AI_KEY environment variable not set.")
 
-    # OPENAI_BASE_URL (read by the client) can point this at any OpenAI-compatible server, e.g. the mock LLM
+    # OPENAI_BASE_URL can point this at the mock LLM
     client = openai.OpenAI(api_key=api_key)
 
 def complete_with_anthropic(prompt):

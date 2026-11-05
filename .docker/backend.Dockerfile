@@ -1,5 +1,4 @@
-# Build context is vendor/wizdomrun, so backend/ and llm/ keep their relative layout
-# (questions.py imports qa_app from ../../../llm)
+# Keeps backend/ and llm/ side by side; questions.py imports ../../../llm
 FROM python:3.12-slim
 
 WORKDIR /srv

@@ -1,11 +1,6 @@
-"""Generate the study-notes PDFs used as the "prompt complexity" factor (1, 10 and 50 pages).
+"""Write loadgen/notes/notes_<pages>p.pdf study notes with fixed text (default 1, 10 and 50 pages).
 
-Writes loadgen/notes/notes_<pages>p.pdf. Standard library only: the PDF is assembled by hand
-with one Helvetica text stream per page, which pypdf (used by the backend) extracts as plain text.
-Text is generated from a fixed seed, so every run uploads identical files.
-
-    python3 loadgen/make_notes_pdf.py            # 1, 10 and 50 pages
-    python3 loadgen/make_notes_pdf.py 5 20       # custom page counts
+    python3 loadgen/make_notes_pdf.py [page counts]
 """
 import os
 import random
@@ -45,7 +40,7 @@ def page_stream(lines):
 def build_pdf(page_count, rng):
     """Return the bytes of a valid PDF with page_count pages of notes."""
     assert page_count > 0
-    # Object numbers: 1 catalog, 2 page tree, 3 font, then a (page, content) pair per page
+    # Objects: catalog, page tree, font, then page and content per page
     page_ids = [4 + 2 * i for i in range(page_count)]
     objects = [
         b"<< /Type /Catalog /Pages 2 0 R >>",

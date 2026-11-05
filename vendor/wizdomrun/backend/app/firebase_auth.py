@@ -10,8 +10,7 @@ logger = logging.getLogger(__name__)
 def verify_firebase_token(f):
     @functools.wraps(f)
     def decorated_function(*args, **kwargs):
-        # Performance testing only: trust the X-Test-User header instead of calling Firebase.
-        # The PostgreSQL user lookup below still runs, so the DB cost of auth is kept.
+        # Load tests only: trust X-Test-User, keep the DB lookup
         if AUTH_BYPASS:
             user_id = request.headers.get("X-Test-User")
             if not user_id:

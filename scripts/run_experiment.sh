@@ -1,20 +1,7 @@
 #!/usr/bin/env bash
-# Run one factor level of an experiment several times and keep the raw data. Run on the load machine.
-#   scripts/run_experiment.sh <workload> <experiment> <level> [repetitions] [duration_s]
-#     workload    campaign | gameplay   (loadgen/locust_<workload>.py)
-#     experiment  folder name under results/, e.g. llm-concurrency
-#     level       folder name for this factor level, e.g. 5
-#
-#   HOST=http://server:5000 USERS=5 scripts/run_experiment.sh campaign llm-concurrency 5 3 300
-#
-# Environment:
-#   HOST          backend URL (required)
-#   USERS         concurrent Locust users (default: level)
-#   SERVER_SSH    ssh target of the server; when set, container CPU/memory is sampled during each run
-#   SERVER_DIR    path of this repository on the server, relative to its home (default wizdomrun-perf)
-#   STOP_TIMEOUT  seconds to let in-flight requests finish at the end (default 0; use ~130 for campaign)
-#   COOLDOWN_S    pause between repetitions (default 15)
-#   Workload settings (CAMPAIGN_LENGTH, NOTES_PDF, SEED_*, ...) are passed through to Locust.
+# Run one factor level several times and keep the raw data (load machine)
+#   HOST=... USERS=5 scripts/run_experiment.sh campaign|gameplay <experiment> <level> [reps] [seconds]
+# Optional: SERVER_SSH (samples server CPU/memory), SERVER_DIR, STOP_TIMEOUT, COOLDOWN_S
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -32,7 +19,7 @@ if [ ! -f "$LOCUST_FILE" ]; then
     echo "run_experiment.sh: no workload '$WORKLOAD' ($LOCUST_FILE not found)" >&2
     exit 1
 fi
-# Any HTTP answer (even 404 for /) proves the backend is up; only a connection failure stops the run
+# Any HTTP response means the backend is up
 if ! curl -sS --max-time 5 -o /dev/null "$HOST/"; then
     echo "run_experiment.sh: backend at $HOST is not reachable" >&2
     exit 1

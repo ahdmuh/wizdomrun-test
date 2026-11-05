@@ -1,14 +1,6 @@
-"""Workloads 2 and 3: gameplay and data persistence (the DB path).
+"""Gameplay workload against a seeded DB.
 
-Each simulated user picks a seeded campaign and performs the requests the Unity client makes
-while playing: load the campaign, its questions, answers and stats, then record answers.
-Run against a seeded DB (scripts/seed.sh) and pass the same numbers here.
-
-Settings (environment variables):
-  SEED_CAMPAIGNS, SEED_USERS, SEED_Q   must match the seed (defaults 100, 100, 15)
-  INCLUDE_GLOBAL  1 = also call /questions/unanswered, which returns rows for ALL users.
-                  Leave off at large scales unless you are measuring that endpoint on purpose.
-  THINK_TIME      seconds a player waits between actions (default 1)
+Env: SEED_CAMPAIGNS, SEED_USERS, SEED_Q (match the seed), INCLUDE_GLOBAL, THINK_TIME
 """
 import os
 import random
@@ -36,7 +28,7 @@ class Player(HttpUser):
 
     def pick_campaign(self):
         """Switch to a random seeded campaign and derive its owner and question ids."""
-        # Matches scripts/sql/seed.sql: campaign c belongs to user u{c % users}; its questions are (c-1)*q+1 .. c*q
+        # Id layout from scripts/sql/seed.sql
         self.campaign_id = random.randint(1, SEED_CAMPAIGNS)
         self.user_id = f"u{self.campaign_id % SEED_USERS}"
         self.headers = {"X-Test-User": self.user_id}

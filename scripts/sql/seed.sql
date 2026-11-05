@@ -1,9 +1,5 @@
--- Fills the database with synthetic data for the DB-scale experiments.
--- Run through scripts/seed.sh, which passes the variables below and resets the tables first.
---   :users      number of users           (ids u0 .. u{users-1})
---   :campaigns  number of campaigns       (ids 1 .. campaigns, owned round-robin: user u{id % users})
---   :q          questions per campaign    (15 = Quest; answers are always 4 per question)
--- IDs are deterministic so the Locust scripts can pick valid ids without querying the DB.
+-- Synthetic data for the DB-scale runs, via scripts/seed.sh (:users, :campaigns, :q)
+-- Deterministic ids so Locust can pick valid ones: campaign c belongs to user u{c % users}
 
 \timing on
 SET synchronous_commit = off;
@@ -20,7 +16,7 @@ INSERT INTO player_stats ("campaignID", attack, hp, mana, affinity)
 SELECT g, 1.0, 100, 0, (ARRAY['fire', 'earth', 'water', 'air'])[1 + g % 4]::"playerClass"
 FROM generate_series(1, :campaigns) AS g;
 
--- Question k of campaign c gets id (c-1)*q + k; difficulty splits the campaign into thirds like the real flow.
+-- Question k of campaign c is (c-1)*q + k, split into thirds by difficulty
 INSERT INTO questions ("questionID", "campaignID", difficulty, "questionStr", "gotCorrect", "wrongAttempts")
 SELECT (c - 1) * :q + k,
        c,
@@ -30,12 +26,12 @@ SELECT (c - 1) * :q + k,
        0
 FROM generate_series(1, :campaigns) AS c, generate_series(1, :q) AS k;
 
--- Answer a of question n gets id (n-1)*4 + a; answer 1 is the correct one.
+-- Answer a of question n is (n-1)*4 + a; answer 1 is correct
 INSERT INTO answers ("answerID", "questionID", "answerStr", "isCorrect")
 SELECT (n - 1) * 4 + a, n, 'Answer option ' || a || ' for question ' || n, a = 1
 FROM generate_series(1, :campaigns * :q) AS n, generate_series(1, 4) AS a;
 
--- Move the id sequences past the seeded rows so inserts made by the app don't collide.
+-- Keep app inserts from colliding with seeded ids
 SELECT setval(pg_get_serial_sequence('campaign', 'campaignID'), :campaigns);
 SELECT setval(pg_get_serial_sequence('questions', 'questionID'), :campaigns * :q);
 SELECT setval(pg_get_serial_sequence('answers', 'answerID'), :campaigns * :q * 4);
