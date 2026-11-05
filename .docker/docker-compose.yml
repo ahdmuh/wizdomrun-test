@@ -65,7 +65,9 @@ services:
       # Driver named explicitly: newer SQLAlchemy defaults postgresql:// to psycopg 3, but WizdomRun installs psycopg2
       DATABASE_URL: postgresql+psycopg2://wizdom:wizdom@db:5432/wizdom
       SECRET_KEY: perf-test
-      AUTH_BYPASS: "1"
+      # 1 skips Firebase for load tests; 0 verifies real tokens and needs FIREBASE_ADMIN_CREDENTIALS
+      AUTH_BYPASS: ${AUTH_BYPASS:-1}
+      FIREBASE_ADMIN_CREDENTIALS: ${FIREBASE_ADMIN_CREDENTIALS:-}
       # Defaults target the mock LLM. Real-model runs set LLM_PROVIDER=anthropic, LLM_MODEL and
       # ANTHROPIC_API_KEY in .env
       LLM_PROVIDER: ${LLM_PROVIDER:-openai}
