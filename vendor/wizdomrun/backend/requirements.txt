@@ -1,0 +1,15 @@
+Flask
+SQLAlchemy
+Flask-RESTful
+Flask-Migrate
+Flask-SQLAlchemy
+Flask-Cors
+requests
+gunicorn
+psycopg2-binary
+python-dotenv
+werkzeug
+openai
+langchain-community
+firebase_admin
+pypdf
