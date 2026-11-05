@@ -1,0 +1,31 @@
+[2026-11-05 23:49:19,971] loadgen/INFO/locust.main: Starting Locust 2.47.0
+[2026-11-05 23:49:19,971] loadgen/INFO/locust.main: Run time limit set to 180 seconds
+[2026-11-05 23:49:19,972] loadgen/INFO/locust.runners: Ramping to 100 users at a rate of 100.00 per second
+[2026-11-05 23:49:19,978] loadgen/INFO/locust.runners: All users spawned: {"Player": 100} (100 total users)
+[2026-11-05 23:52:19,778] loadgen/INFO/locust.main: --run-time limit reached, shutting down
+[2026-11-05 23:52:19,835] loadgen/INFO/locust.main: Shutting down (exit code 0)
+Type     Name                                                                          # reqs      # fails |    Avg     Min     Max    Med |   req/s  failures/s
+--------|----------------------------------------------------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------
+GET      GET /campaigns/<userID>                                                         1589     0(0.00%) |      8       4     586      6 |    8.83        0.00
+GET      GET /campaigns/single/<id>                                                      3289     0(0.00%) |      6       3     599      5 |   18.29        0.00
+GET      GET /questions/<campaignID>                                                     3289     0(0.00%) |     14      10     270     13 |   18.29        0.00
+GET      GET /questions/answers/<questionID>                                             9479     0(0.00%) |     23      16     611     20 |   52.70        0.00
+GET      GET /stats/<campaignID>                                                         3289     0(0.00%) |      6       2     571      5 |   18.29        0.00
+PUT      PUT /campaigns/update/<id>                                                      1655     0(0.00%) |     10       4     491      7 |    9.20        0.00
+PUT      PUT /questions/answer/<questionID>                                              9478     0(0.00%) |      9       3     579      6 |   52.70        0.00
+--------|----------------------------------------------------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------
+         Aggregated                                                                     32068     0(0.00%) |     13       2     611      8 |  178.29        0.00
+
+Response time percentiles (approximated)
+Type     Name                                                                                  50%    66%    75%    80%    90%    95%    98%    99%  99.9% 99.99%   100% # reqs
+--------|--------------------------------------------------------------------------------|--------|------|------|------|------|------|------|------|------|------|------|------
+GET      GET /campaigns/<userID>                                                                 6      6      7      7      9     14     23     29    590    590    590   1589
+GET      GET /campaigns/single/<id>                                                              5      5      6      6      8     12     21     30    320    600    600   3289
+GET      GET /questions/<campaignID>                                                            13     14     15     15     17     20     29     44     82    270    270   3289
+GET      GET /questions/answers/<questionID>                                                    20     22     23     24     28     36     54     66    510    610    610   9479
+GET      GET /stats/<campaignID>                                                                 5      5      5      6      7     10     17     22    440    570    570   3289
+PUT      PUT /campaigns/update/<id>                                                              7      7      8      8     10     15     27     87    380    490    490   1655
+PUT      PUT /questions/answer/<questionID>                                                      6      7      7      8     10     14     23     40    530    580    580   9478
+--------|--------------------------------------------------------------------------------|--------|------|------|------|------|------|------|------|------|------|------|------
+         Aggregated                                                                              8     15     19     19     22     26     38     55    510    600    610  32068
+
