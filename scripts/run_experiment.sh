@@ -14,6 +14,10 @@ DURATION=${5:-300}
 USERS=${USERS:-$LEVEL}
 SERVER_DIR=${SERVER_DIR:-wizdomrun-perf}
 LOCUST_FILE="loadgen/locust_$WORKLOAD.py"
+# Let in-flight campaign generations finish so they are counted
+if [ "$WORKLOAD" = "campaign" ]; then
+    STOP_TIMEOUT=${STOP_TIMEOUT:-60}
+fi
 
 if [ ! -f "$LOCUST_FILE" ]; then
     echo "run_experiment.sh: no workload '$WORKLOAD' ($LOCUST_FILE not found)" >&2
