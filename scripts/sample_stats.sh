@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Print container CPU and memory as CSV, about every 2 s (server)
+# Print container CPU and memory as CSV, about every 3 s (server)
 #   scripts/sample_stats.sh <seconds> > resources.csv
 set -euo pipefail
 

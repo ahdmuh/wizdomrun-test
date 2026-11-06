@@ -26,21 +26,48 @@ def t_critical(degrees):
     return T_95[max(d for d in T_95 if d <= degrees)]
 
 
+def run_window(path, frame, warmup_s):
+    """Return (start, end) of the measured window: warm-up to the end of the run, from config.txt when present."""
+    config = os.path.join(os.path.dirname(path), "config.txt")
+    started = duration = None
+    if os.path.isfile(config):
+        text = open(config).read()
+        started_match = re.search(r"started=(\S+)", text)
+        duration_match = re.search(r"duration_s=(\d+)", text)
+        if started_match and duration_match:
+            started = pd.Timestamp(started_match.group(1)).timestamp()
+            duration = int(duration_match.group(1))
+    if started is None:
+        started, duration = frame["end_time"].min(), frame["end_time"].max() - frame["end_time"].min()
+    return started + warmup_s, started + duration
+
+
+def measured(path, frame, warmup_s):
+    """Split one run into (requests started in the window, requests completed in the window, window seconds).
+
+    Latency uses start time so long requests near the end are not cut off; throughput uses completion time.
+    """
+    start, end = run_window(path, frame, warmup_s)
+    started_at = frame["end_time"] - frame["response_time_ms"] / 1000
+    by_start = frame[(started_at >= start) & (started_at <= end)]
+    by_end = frame[(frame["end_time"] >= start) & (frame["end_time"] <= end)]
+    return by_start, by_end, max(end - start, 1.0)
+
+
 def summarize_repetition(path, warmup_s):
     """Per request name: count, throughput, mean, p95, p99 and error rate for one repetition."""
     frame = pd.read_csv(path)
     if frame.empty:
         return pd.DataFrame()
-    start, end = frame["end_time"].min(), frame["end_time"].max()
-    window = frame[frame["end_time"] >= start + warmup_s]
-    measured_s = max(end - (start + warmup_s), 1.0)
+    window, completed, measured_s = measured(path, frame, warmup_s)
     rows = []
     for name, group in window.groupby("name"):
         ok = group[group["ok"] == 1]["response_time_ms"]
+        done = completed[(completed["name"] == name) & (completed["ok"] == 1)]
         rows.append({
             "name": name,
             "requests": len(group),
-            "throughput_per_s": len(ok) / measured_s,
+            "throughput_per_s": len(done) / measured_s,
             "mean_ms": ok.mean() if len(ok) else math.nan,
             "median_ms": ok.median() if len(ok) else math.nan,
             "std_ms": ok.std(ddof=1) if len(ok) > 1 else math.nan,
@@ -116,7 +143,7 @@ def main():
     if not os.path.isdir(experiment_dir):
         sys.exit(f"{experiment_dir} does not exist")
     summary = aggregate(load_experiment(experiment_dir, args.warmup))
-    summary.to_csv(os.path.join(experiment_dir, "summary.csv"), index=False, float_format="%.3f")
+    summary.to_csv(os.path.join(experiment_dir, "summary.csv"), index=False, float_format="%.6f")
     plot(summary, experiment_dir, args.x_label)
     print(summary.to_string(index=False, float_format=lambda v: f"{v:.1f}"))
 

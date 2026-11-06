@@ -1,0 +1,62 @@
+          captured_at          
+-------------------------------
+ 2026-11-06 01:59:25.091562+00
+(1 row)
+
+ users | campaigns | questions | answers 
+-------+-----------+-----------+---------
+  1000 |     10000 |    150000 |  600000
+(1 row)
+
+ database_size 
+---------------
+ 93 MB
+(1 row)
+
+    tablename     |       indexname       
+------------------+-----------------------
+ achievements     | achievements_pkey
+ answers          | answers_pkey
+ campaign         | campaign_pkey
+ campaign         | campaign_title_key
+ player_character | player_character_pkey
+ player_spells    | player_spells_pkey
+ player_stats     | player_stats_pkey
+ questions        | questions_pkey
+ spells           | spells_pkey
+ users            | users_pkey
+ users            | users_screenName_key
+(11 rows)
+
+                                QUERY PLAN                                
+--------------------------------------------------------------------------
+ Gather  (cost=1000.00..9733.40 rows=4 width=44)
+   Workers Planned: 2
+   ->  Parallel Seq Scan on answers  (cost=0.00..8733.00 rows=2 width=44)
+         Filter: ("questionID" = 12345)
+(4 rows)
+
+                          QUERY PLAN                          
+--------------------------------------------------------------
+ Seq Scan on questions  (cost=0.00..4277.00 rows=15 width=96)
+   Filter: ("campaignID" = 123)
+(2 rows)
+
+                         QUERY PLAN                         
+------------------------------------------------------------
+ Seq Scan on campaign  (cost=0.00..236.00 rows=10 width=46)
+   Filter: (("userID")::text = 'u7'::text)
+(2 rows)
+
+                                  QUERY PLAN                                   
+-------------------------------------------------------------------------------
+ Index Scan using campaign_pkey on campaign  (cost=0.29..8.30 rows=1 width=46)
+   Index Cond: ("campaignID" = 123)
+(2 rows)
+
+                                      QUERY PLAN                                       
+---------------------------------------------------------------------------------------
+ Index Scan using player_stats_pkey on player_stats  (cost=0.29..8.30 rows=1 width=21)
+   Index Cond: ("campaignID" = 123)
+(2 rows)
+
