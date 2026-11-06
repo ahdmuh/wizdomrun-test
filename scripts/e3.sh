@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # E3: generate 4 campaigns on Claude Haiku 5.5, one at a time, and time each upload (control laptop)
-#   HOST=... SERVER_SSH=... scripts/real_model.sh
+#   HOST=... SERVER_SSH=... scripts/e3.sh
 # Reads ANTH_KEY from .env, copies it to the server only for these runs, and removes it on exit
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -12,7 +12,7 @@ OUT=results/real-model/campaigns.csv
 COMPOSE="docker compose --env-file .env -f .docker/docker-compose.yml"
 
 if ! grep -q '^ANTH_KEY=.' .env 2>/dev/null; then
-    echo "real_model.sh: set ANTH_KEY in .env" >&2
+    echo "e3.sh: set ANTH_KEY in .env" >&2
     exit 1
 fi
 mkdir -p "$(dirname "$OUT")"
@@ -35,7 +35,7 @@ start_backend()
         curl -s -o /dev/null --max-time 2 "$HOST/" && return 0
         sleep 1
     done
-    echo "real_model.sh: backend did not come back" >&2
+    echo "e3.sh: backend did not come back" >&2
     return 1
 }
 

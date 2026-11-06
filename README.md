@@ -47,7 +47,7 @@ docker compose --env-file .env -f .docker/loadgen-compose.yml exec loadgen pytho
 
 Each run saves every request, Locust's summary, and the server's CPU and memory to `results/<experiment>/<level>/rep<n>/`.
 
-To test against Claude Haiku 5.5 instead of the mock, set `ANTH_KEY` in `.env` and run `scripts/real_model.sh` with `HOST` and `SERVER_SSH` set. It copies the key to the server, generates 4 campaigns one at a time, and removes the key when it finishes.
+To test against Claude Haiku 5.5 instead of the mock, set `ANTH_KEY` in `.env` and run `scripts/e3.sh` with `HOST` and `SERVER_SSH` set. It copies the key to the server, generates 4 campaigns one at a time, and removes the key when it finishes.
 
 `scripts/cleanup.sh <server> <load machine>` removes everything from both machines over SSH.
 
