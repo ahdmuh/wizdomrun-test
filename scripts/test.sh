@@ -32,7 +32,7 @@ fi
 for (( rep = 1; rep <= REPETITIONS; rep++ )); do
     OUT="results/$EXPERIMENT/$LEVEL/rep$rep"
     mkdir -p "$OUT"
-    env | grep -E '^(USERS|CAMPAIGN_LENGTH|NOTES_PDF|SEED_|SAME_FILENAME|INCLUDE_GLOBAL|THINK_TIME|REQUEST_TIMEOUT)=' \
+    env | grep -E '^(USERS|CAMPAIGN_LENGTH|NOTES_PDF|SEED_[A-Z]+|SAME_FILENAME|INCLUDE_GLOBAL|THINK_TIME|REQUEST_TIMEOUT)=' \
         | sort > "$OUT/config.txt"
     echo "workload=$WORKLOAD duration_s=$DURATION started=$(date -u +%FT%TZ)" >> "$OUT/config.txt"
 
