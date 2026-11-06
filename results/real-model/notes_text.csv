@@ -1,0 +1,5 @@
+file,pages,characters,file_bytes,method
+notes_1p.pdf,1,4927,5887,"pypdf extract_text, pages joined with no separator (as PyPDFLoader + qa_app)"
+notes_10p.pdf,10,50538,57263,"pypdf extract_text, pages joined with no separator (as PyPDFLoader + qa_app)"
+notes_50p.pdf,50,253769,286145,"pypdf extract_text, pages joined with no separator (as PyPDFLoader + qa_app)"
+lecture_transformer_83p.pdf,83,31195,1797759,"pypdf extract_text, pages joined with no separator (as PyPDFLoader + qa_app)"
