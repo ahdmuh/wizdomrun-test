@@ -16,7 +16,7 @@ services:
     hostname: loadgen
     volumes:
       - ..:/work
-      # Can only run scripts/sample_stats.sh on the server
+      # Can only run scripts/sampler.sh on the server
       - ${SAMPLER_KEY:-~/.ssh/wizdomrun_sampler}:/home/runner/.ssh/id_ed25519:ro
       - ${SAMPLER_KNOWN_HOSTS:-~/.ssh/wizdomrun_sampler_known_hosts}:/home/runner/.ssh/known_hosts:ro
     environment:

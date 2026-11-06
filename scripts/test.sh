@@ -38,7 +38,7 @@ for (( rep = 1; rep <= REPETITIONS; rep++ )); do
 
     SAMPLER_PID=""
     if [ -n "${SERVER_SSH:-}" ]; then
-        ssh -o BatchMode=yes -o UpdateHostKeys=no "$SERVER_SSH" "cd $SERVER_DIR && scripts/sample_stats.sh $DURATION" > "$OUT/resources.csv" &
+        ssh -o BatchMode=yes -o UpdateHostKeys=no "$SERVER_SSH" "cd $SERVER_DIR && scripts/sampler.sh $DURATION" > "$OUT/resources.csv" &
         SAMPLER_PID=$!
     fi
 
