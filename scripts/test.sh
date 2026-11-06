@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Run one factor level several times and keep the raw data (load machine)
-#   HOST=... USERS=5 scripts/test.sh campaign|gameplay <experiment> <level> [reps] [seconds]
+#   HOST=... USERS=5 scripts/test.sh e1|e2 <experiment> <level> [reps] [seconds]
 # Optional: SERVER_SSH (samples server CPU/memory), SERVER_DIR, STOP_TIMEOUT, COOLDOWN_S
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -15,7 +15,7 @@ USERS=${USERS:-$LEVEL}
 SERVER_DIR=${SERVER_DIR:-wizdomrun-perf}
 LOCUST_FILE="loadgen/locust_$WORKLOAD.py"
 # Let in-flight campaign generations finish so they are counted
-if [ "$WORKLOAD" = "campaign" ]; then
+if [ "$WORKLOAD" = "e1" ]; then
     STOP_TIMEOUT=${STOP_TIMEOUT:-60}
 fi
 

@@ -41,13 +41,13 @@ On the load machine, copy the template and set `HOST` to the server's backend UR
 cp .env.template .env
 docker compose --env-file .env -f .docker/loadgen-compose.yml up -d --build
 docker compose --env-file .env -f .docker/loadgen-compose.yml exec loadgen python loadgen/notes.py
-docker compose --env-file .env -f .docker/loadgen-compose.yml exec loadgen scripts/test.sh campaign llm-concurrency 5
+docker compose --env-file .env -f .docker/loadgen-compose.yml exec loadgen scripts/test.sh e1 llm-concurrency 5
 docker compose --env-file .env -f .docker/loadgen-compose.yml exec loadgen python analysis/summarize.py llm-concurrency
 ```
 
 Each run saves every request, Locust's summary, and the server's CPU and memory to `results/<experiment>/<level>/rep<n>/`.
 
-To test against Claude Haiku 5.5 instead of the mock, add `LLM_PROVIDER=anthropic`, `LLM_MODEL=claude-haiku-5-5`, and `ANTHROPIC_API_KEY` to the server's `.env` and rerun the `up` command.
+To test against Claude Haiku 5.5 instead of the mock, set `ANTH_KEY` in `.env` and run `scripts/real_model.sh` with `HOST` and `SERVER_SSH` set. It copies the key to the server, generates 4 campaigns one at a time, and removes the key when it finishes.
 
 `scripts/cleanup.sh <server> <load machine>` removes everything from both machines over SSH.
 
