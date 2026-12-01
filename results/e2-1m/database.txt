@@ -1,0 +1,60 @@
+         captured_at          
+------------------------------
+ 2026-11-30 00:03:09.20639+00
+(1 row)
+
+ users  | campaigns | questions | answers  
+--------+-----------+-----------+----------
+ 100000 |   1000000 |  15000000 | 60000000
+(1 row)
+
+ database_size 
+---------------
+ 8515 MB
+(1 row)
+
+    tablename     |       indexname       
+------------------+-----------------------
+ achievements     | achievements_pkey
+ answers          | answers_pkey
+ campaign         | campaign_pkey
+ campaign         | campaign_title_key
+ player_character | player_character_pkey
+ player_spells    | player_spells_pkey
+ player_stats     | player_stats_pkey
+ questions        | questions_pkey
+ spells           | spells_pkey
+ users            | users_pkey
+ users            | users_screenName_key
+(11 rows)
+
+                                  QUERY PLAN                                   
+-------------------------------------------------------------------------------
+ Gather  (cost=1000.00..874248.59 rows=4 width=46)
+   Workers Planned: 2
+   ->  Parallel Seq Scan on answers  (cost=0.00..873248.19 rows=2 width=46)
+         Filter: ("questionID" = 12345)
+ JIT:
+   Functions: 2
+   Options: Inlining true, Optimization true, Expressions true, Deforming true
+(7 rows)
+
+                                   QUERY PLAN                                    
+---------------------------------------------------------------------------------
+ Gather  (cost=1000.00..324932.46 rows=15 width=98)
+   Workers Planned: 2
+   ->  Parallel Seq Scan on questions  (cost=0.00..323930.96 rows=6 width=98)
+         Filter: ("campaignID" = 777)
+ JIT:
+   Functions: 2
+   Options: Inlining false, Optimization false, Expressions true, Deforming true
+(7 rows)
+
+                                 QUERY PLAN                                 
+----------------------------------------------------------------------------
+ Gather  (cost=1000.00..16519.33 rows=10 width=50)
+   Workers Planned: 2
+   ->  Parallel Seq Scan on campaign  (cost=0.00..15518.33 rows=4 width=50)
+         Filter: (("userID")::text = 'u77'::text)
+(4 rows)
+

@@ -1,0 +1,11 @@
+e2-1m, 500 players, no foreign key indexes: the system stopped completing requests, so summarize.py has no rows for this level
+(it measures requests that start after the 30 s warm-up, and none of those finished before each 180 s run ended).
+
+rep   started (UTC)          completed  started after warm-up  median s  max s
+rep1  2026-11-30T00:23:27Z   312        0                      91.7      179.2
+rep2  2026-11-30T00:26:43Z    94        0                     148.2      179.4
+rep3  2026-11-30T00:30:00Z     0        0                         -          -
+
+No request returned an error; requests were still in flight when each run ended. Completions fell across repetitions because
+Postgres kept executing queries for requests from earlier repetitions (15 s cooldown between runs). During the cell the db
+container used about 400% CPU (resources.csv) while the backend container was near 0%: the bottleneck is the database.

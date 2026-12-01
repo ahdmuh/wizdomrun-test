@@ -1,0 +1,57 @@
+          captured_at          
+-------------------------------
+ 2026-11-29 23:25:39.485178+00
+(1 row)
+
+ users | campaigns | questions | answers 
+-------+-----------+-----------+---------
+  1000 |     10000 |    150000 |  600000
+(1 row)
+
+ database_size 
+---------------
+ 102 MB
+(1 row)
+
+    tablename     |        indexname         
+------------------+--------------------------
+ achievements     | achievements_pkey
+ achievements     | ix_achievements_campaign
+ answers          | answers_pkey
+ answers          | ix_answers_question
+ campaign         | campaign_pkey
+ campaign         | campaign_title_key
+ campaign         | ix_campaign_user
+ player_character | ix_player_character_user
+ player_character | player_character_pkey
+ player_spells    | player_spells_pkey
+ player_stats     | player_stats_pkey
+ questions        | ix_questions_campaign
+ questions        | questions_pkey
+ spells           | spells_pkey
+ users            | users_pkey
+ users            | users_screenName_key
+(16 rows)
+
+                                     QUERY PLAN                                      
+-------------------------------------------------------------------------------------
+ Index Scan using ix_answers_question on answers  (cost=0.42..19.74 rows=4 width=44)
+   Index Cond: ("questionID" = 12345)
+(2 rows)
+
+                                     QUERY PLAN                                      
+-------------------------------------------------------------------------------------
+ Bitmap Heap Scan on questions  (cost=4.41..61.05 rows=15 width=96)
+   Recheck Cond: ("campaignID" = 777)
+   ->  Bitmap Index Scan on ix_questions_campaign  (cost=0.00..4.41 rows=15 width=0)
+         Index Cond: ("campaignID" = 777)
+(4 rows)
+
+                                   QUERY PLAN                                   
+--------------------------------------------------------------------------------
+ Bitmap Heap Scan on campaign  (cost=4.36..35.68 rows=10 width=46)
+   Recheck Cond: (("userID")::text = 'u77'::text)
+   ->  Bitmap Index Scan on ix_campaign_user  (cost=0.00..4.36 rows=10 width=0)
+         Index Cond: (("userID")::text = 'u77'::text)
+(4 rows)
+

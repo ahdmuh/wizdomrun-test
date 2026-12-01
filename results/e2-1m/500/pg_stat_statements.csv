@@ -1,0 +1,31 @@
+calls,mean_exec_ms,total_exec_ms,rows,query
+598,3784.773,2263294.5,2392,"SELECT answers.""answerID"" AS ""answers_answerID"", answers.""questionID"" AS ""answers_questionID"", answers.""answerStr"" AS ""answers_answerStr"", answers.""isCorrect"" AS ""answers_isCorrect"" 
+FROM answers 
+WHERE answers.""questionID"" = $1"
+79,159.391,12591.9,790,"SELECT campaign.""campaignID"" AS ""campaign_campaignID"", campaign.""lastUpdated"" AS ""campaign_lastUpdated"", campaign.""userID"" AS ""campaign_userID"", campaign.title AS campaign_title, campaign.""campaignLength"" AS ""campaign_campaignLength"", campaign.""currLevel"" AS ""campaign_currLevel"", campaign.""remainingTries"" AS ""campaign_remainingTries"" 
+FROM campaign 
+WHERE campaign.""userID"" = $1"
+1,1301.185,1301.2,15,"SELECT questions.""questionID"" AS ""questions_questionID"", questions.""campaignID"" AS ""questions_campaignID"", questions.difficulty AS questions_difficulty, questions.""questionStr"" AS ""questions_questionStr"", questions.""gotCorrect"" AS ""questions_gotCorrect"", questions.""wrongAttempts"" AS ""questions_wrongAttempts"" 
+FROM questions 
+WHERE questions.""campaignID"" = $1"
+1226,0.140,172.0,1226,"SELECT users.""userID"" AS ""users_userID"", users.""screenName"" AS ""users_screenName"", users.""createdAt"" AS ""users_createdAt"" 
+FROM users 
+WHERE users.""userID"" = $1 
+ LIMIT $2"
+39,1.597,62.3,39,"UPDATE campaign SET ""lastUpdated""=CURRENT_TIMESTAMP WHERE campaign.""campaignID"" = $1"
+294,0.030,8.7,294,"SELECT campaign.""campaignID"", campaign.""lastUpdated"", campaign.""userID"", campaign.title, campaign.""campaignLength"", campaign.""currLevel"", campaign.""remainingTries"" 
+FROM campaign 
+WHERE campaign.""campaignID"" = $1"
+185,0.043,8.0,185,"SELECT questions.""questionID"", questions.""campaignID"", questions.difficulty, questions.""questionStr"", questions.""gotCorrect"", questions.""wrongAttempts"" 
+FROM questions 
+WHERE questions.""questionID"" = $1"
+125,0.044,5.5,125,"UPDATE questions SET ""gotCorrect""=$1 WHERE questions.""questionID"" = $2"
+53,0.086,4.6,53,"UPDATE campaign SET ""lastUpdated""=CURRENT_TIMESTAMP, ""currLevel""=$1 WHERE campaign.""campaignID"" = $2"
+60,0.042,2.5,60,"UPDATE questions SET ""wrongAttempts""=$1 WHERE questions.""questionID"" = $2"
+65,0.028,1.8,65,"SELECT player_stats.""campaignID"", player_stats.attack, player_stats.hp, player_stats.mana, player_stats.affinity 
+FROM player_stats 
+WHERE player_stats.""campaignID"" = $1"
+1226,0.001,1.1,0,BEGIN
+945,0.001,1.1,0,ROLLBACK
+277,0.001,0.2,0,COMMIT
+1,0.085,0.1,1,SELECT pg_stat_statements_reset()

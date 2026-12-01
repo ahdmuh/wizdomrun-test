@@ -1,0 +1,38 @@
+[2026-11-30 04:58:44,622] loadgen/INFO/locust.main: Starting Locust 2.47.0
+[2026-11-30 04:58:44,623] loadgen/INFO/locust.main: Run time limit set to 300 seconds
+[2026-11-30 04:58:44,623] loadgen/INFO/locust.runners: Ramping to 10 users at a rate of 10.00 per second
+[2026-11-30 04:58:44,624] loadgen/INFO/locust.runners: All users spawned: {"CampaignGenerator": 10} (10 total users)
+[2026-11-30 05:03:44,425] loadgen/INFO/locust.main: --run-time limit reached, shutting down
+[2026-11-30 05:05:14,610] loadgen/INFO/locust.main: Shutting down (exit code 1)
+Type     Name                                                                          # reqs      # fails |    Avg     Min     Max    Med |   req/s  failures/s
+--------|----------------------------------------------------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------
+POST     POST /campaigns/create                                                            46     0(0.00%) |  15282      61   34130   1400 |    0.12        0.00
+POST     POST /questions/create [quest]                                                    46  46(100.00%) |  60193   30273   95818  63000 |    0.12        0.12
+--------|----------------------------------------------------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------
+         Aggregated                                                                        92   46(50.00%) |  37737      61   95818  34000 |    0.24        0.12
+
+Response time percentiles (approximated)
+Type     Name                                                                                  50%    66%    75%    80%    90%    95%    98%    99%  99.9% 99.99%   100% # reqs
+--------|--------------------------------------------------------------------------------|--------|------|------|------|------|------|------|------|------|------|------|------
+POST     POST /campaigns/create                                                               1400  34000  34000  34000  34000  34000  34000  34000  34000  34000  34000     46
+POST     POST /questions/create [quest]                                                      63000  63000  63000  96000  96000  96000  96000  96000  96000  96000  96000     46
+--------|--------------------------------------------------------------------------------|--------|------|------|------|------|------|------|------|------|------|------|------
+         Aggregated                                                                          34000  63000  63000  63000  96000  96000  96000  96000  96000  96000  96000     92
+
+Error report
+# occurrences      Error                                                                                               
+------------------|---------------------------------------------------------------------------------------------------------------------------------------------
+33                 POST POST /questions/create [quest]: generate 500: <html>
+  <head>
+    <title>Internal Server Error</title>
+  </head>
+  <body>
+    <h1><p>Internal Server Error</p></h1>
+  
+13                 POST POST /questions/create [quest]: generate 500: <!doctype html>
+<html lang=en>
+<title>500 Internal Server Error</title>
+<h1>Internal Server Error</h1>
+<p>The server enc
+------------------|---------------------------------------------------------------------------------------------------------------------------------------------
+

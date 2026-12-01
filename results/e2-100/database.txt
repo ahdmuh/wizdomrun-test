@@ -1,0 +1,48 @@
+          captured_at          
+-------------------------------
+ 2026-11-29 22:28:02.229843+00
+(1 row)
+
+ users | campaigns | questions | answers 
+-------+-----------+-----------+---------
+   100 |       100 |      1500 |    6000
+(1 row)
+
+ database_size 
+---------------
+ 9287 kB
+(1 row)
+
+    tablename     |       indexname       
+------------------+-----------------------
+ achievements     | achievements_pkey
+ answers          | answers_pkey
+ campaign         | campaign_pkey
+ campaign         | campaign_title_key
+ player_character | player_character_pkey
+ player_spells    | player_spells_pkey
+ player_stats     | player_stats_pkey
+ questions        | questions_pkey
+ spells           | spells_pkey
+ users            | users_pkey
+ users            | users_screenName_key
+(11 rows)
+
+                        QUERY PLAN                        
+----------------------------------------------------------
+ Seq Scan on answers  (cost=0.00..132.00 rows=4 width=42)
+   Filter: ("questionID" = 12345)
+(2 rows)
+
+                        QUERY PLAN                         
+-----------------------------------------------------------
+ Seq Scan on questions  (cost=0.00..42.75 rows=1 width=94)
+   Filter: ("campaignID" = 777)
+(2 rows)
+
+                       QUERY PLAN                        
+---------------------------------------------------------
+ Seq Scan on campaign  (cost=0.00..3.25 rows=1 width=43)
+   Filter: (("userID")::text = 'u77'::text)
+(2 rows)
+

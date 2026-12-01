@@ -1,0 +1,32 @@
+[2026-11-29 23:19:22,332] loadgen/INFO/locust.main: Starting Locust 2.47.0
+[2026-11-29 23:19:22,332] loadgen/INFO/locust.main: Run time limit set to 180 seconds
+[2026-11-29 23:19:22,333] loadgen/WARNING/locust.runners: Your selected spawn rate is very high (>100), and this is known to sometimes cause issues. Do you really need to ramp up that fast?
+[2026-11-29 23:19:22,333] loadgen/INFO/locust.runners: Ramping to 500 users at a rate of 500.00 per second
+[2026-11-29 23:19:22,374] loadgen/INFO/locust.runners: All users spawned: {"Player": 500} (500 total users)
+[2026-11-29 23:22:22,135] loadgen/INFO/locust.main: --run-time limit reached, shutting down
+[2026-11-29 23:22:22,254] loadgen/INFO/locust.main: Shutting down (exit code 0)
+Type     Name                                                                          # reqs      # fails |    Avg     Min     Max    Med |   req/s  failures/s
+--------|----------------------------------------------------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------
+GET      GET /campaigns/<userID>                                                         2268     0(0.00%) |   1483     165    3569   1500 |   12.61        0.00
+GET      GET /campaigns/single/<id>                                                      4457     0(0.00%) |   1474     160    3580   1500 |   24.77        0.00
+GET      GET /questions/<campaignID>                                                     4371     0(0.00%) |   1453     552    2786   1500 |   24.30        0.00
+GET      GET /questions/answers/<questionID>                                            13244     0(0.00%) |   1505     180    3643   1500 |   73.62        0.00
+GET      GET /stats/<campaignID>                                                         4418     0(0.00%) |   1478     554    3459   1500 |   24.56        0.00
+PUT      PUT /campaigns/update/<id>                                                      2130     0(0.00%) |   1474     191    3577   1500 |   11.84        0.00
+PUT      PUT /questions/answer/<questionID>                                             13131     0(0.00%) |   1486     544    3494   1500 |   72.99        0.00
+--------|----------------------------------------------------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------
+         Aggregated                                                                     44019     0(0.00%) |   1486     160    3643   1500 |  244.69        0.00
+
+Response time percentiles (approximated)
+Type     Name                                                                                  50%    66%    75%    80%    90%    95%    98%    99%  99.9% 99.99%   100% # reqs
+--------|--------------------------------------------------------------------------------|--------|------|------|------|------|------|------|------|------|------|------|------
+GET      GET /campaigns/<userID>                                                              1500   1500   1600   1600   1700   1700   2000   2500   3600   3600   3600   2268
+GET      GET /campaigns/single/<id>                                                           1500   1500   1600   1600   1700   1700   1800   2200   3600   3600   3600   4457
+GET      GET /questions/<campaignID>                                                          1500   1500   1600   1600   1600   1700   1700   1800   2100   2800   2800   4371
+GET      GET /questions/answers/<questionID>                                                  1500   1500   1600   1600   1700   1700   2000   2400   3500   3600   3600  13244
+GET      GET /stats/<campaignID>                                                              1500   1500   1500   1600   1700   1700   2000   2300   3400   3500   3500   4418
+PUT      PUT /campaigns/update/<id>                                                           1500   1500   1600   1600   1700   1700   1800   2300   3600   3600   3600   2130
+PUT      PUT /questions/answer/<questionID>                                                   1500   1500   1600   1600   1700   1700   1900   2300   3400   3500   3500  13131
+--------|--------------------------------------------------------------------------------|--------|------|------|------|------|------|------|------|------|------|------|------
+         Aggregated                                                                           1500   1500   1600   1600   1700   1700   1800   2200   3400   3600   3600  44019
+

@@ -1,0 +1,16 @@
+completed runs used: 32
+R^2: 0.585
+max abs residual: 36.5 s
+
+MOCK_DELAY_S=6.6790
+MOCK_DELAY_PER_QUESTION_S=1.1256
+MOCK_DELAY_PER_KCHAR_S=-0.0157  (negative: clip to 0 and refit without this term)
+
+Refit used for E1 (notes size term clipped to 0, fit on the 32 complete runs at the 300 s limit):
+MOCK_DELAY_S=5.200
+MOCK_DELAY_PER_QUESTION_S=1.1519
+MOCK_DELAY_PER_KCHAR_S=0
+R^2: 0.531, max abs residual: 39.5 s
+Predicted vs measured mean (all notes): quest 32.9 vs 33.3 s, odyssey 50.2 vs 48.1 s, saga 67.4 vs 65.9 s
+Measured runs over 30 s: quest 6/12, odyssey 12/12, saga 12/12. The mock has no run-to-run variance, so at the 30 s limit
+every mock Quest times out, while about half of real Quests finish; mock Quest availability at 30 s is a lower bound.

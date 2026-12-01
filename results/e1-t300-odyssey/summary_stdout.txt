@@ -1,0 +1,3 @@
+level                             name  repetitions  requests  throughput_per_s  throughput_per_s_ci95  mean_ms  mean_ms_ci95  median_ms  median_ms_ci95  std_ms  std_ms_ci95   p95_ms  p95_ms_ci95   p99_ms  p99_ms_ci95  error_rate  error_rate_ci95
+   10           POST /campaigns/create            3        60               0.1                    0.0  49214.7          29.0    49213.1            30.6    10.7         16.6  49231.9         44.5  49233.6         49.3         0.0              0.0
+   10 POST /questions/create [odyssey]            3        48               0.1                    0.0  75279.6          12.2    75276.8            21.4 25906.7          4.0 100374.4         11.8 100381.8         39.8         0.0              0.0
