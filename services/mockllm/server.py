@@ -1,4 +1,7 @@
-"""Mock OpenAI chat-completions endpoint that returns questions in qa_app.py's format after a fixed delay."""
+"""Mock OpenAI chat-completions endpoint that returns questions in qa_app.py's format after a calibrated delay.
+
+Delay per call = MOCK_DELAY_S + MOCK_DELAY_PER_QUESTION_S * questions asked + MOCK_DELAY_PER_KCHAR_S * prompt kchars
+"""
 import itertools
 import json
 import os
@@ -11,6 +14,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 DELAY_S = float(os.getenv("MOCK_DELAY_S", "3"))
 DELAY_PER_KCHAR_S = float(os.getenv("MOCK_DELAY_PER_KCHAR_S", "0"))
+DELAY_PER_QUESTION_S = float(os.getenv("MOCK_DELAY_PER_QUESTION_S", "0"))
 PORT = int(os.getenv("PORT", "8081"))
 MAX_QUESTIONS = 100
 
@@ -85,7 +89,8 @@ class MockHandler(BaseHTTPRequestHandler):
     def do_GET(self):
         """Health check that also reports the configured delay."""
         if self.path in ("/", "/health"):
-            self.send_json(200, {"ok": True, "delay_s": DELAY_S, "delay_per_kchar_s": DELAY_PER_KCHAR_S})
+            self.send_json(200, {"ok": True, "delay_s": DELAY_S, "delay_per_question_s": DELAY_PER_QUESTION_S,
+                                 "delay_per_kchar_s": DELAY_PER_KCHAR_S})
         else:
             self.send_json(404, {"error": "not found"})
 
@@ -103,15 +108,16 @@ class MockHandler(BaseHTTPRequestHandler):
             return
 
         question_count, difficulty = parse_prompt(prompt)
-        time.sleep(DELAY_S + DELAY_PER_KCHAR_S * len(prompt) / 1000)
+        time.sleep(DELAY_S + DELAY_PER_QUESTION_S * question_count + DELAY_PER_KCHAR_S * len(prompt) / 1000)
         text = make_questions(question_count, difficulty)
         self.send_json(200, completion_body(request.get("model", "mock"), text, prompt))
 
 
 if __name__ == "__main__":
-    if DELAY_S < 0 or DELAY_PER_KCHAR_S < 0:
-        raise SystemExit("MOCK_DELAY_S and MOCK_DELAY_PER_KCHAR_S must not be negative")
+    if min(DELAY_S, DELAY_PER_QUESTION_S, DELAY_PER_KCHAR_S) < 0:
+        raise SystemExit("MOCK_DELAY_S, MOCK_DELAY_PER_QUESTION_S and MOCK_DELAY_PER_KCHAR_S must not be negative")
     server = ThreadingHTTPServer(("0.0.0.0", PORT), MockHandler)
     server.daemon_threads = True
-    print(f"mock LLM on :{PORT}, delay {DELAY_S}s + {DELAY_PER_KCHAR_S}s per 1k prompt chars", flush=True)
+    print(f"mock LLM on :{PORT}, delay {DELAY_S}s + {DELAY_PER_QUESTION_S}s per question"
+          f" + {DELAY_PER_KCHAR_S}s per 1k prompt chars", flush=True)
     server.serve_forever()

@@ -1,0 +1,21 @@
+# experiment users campaign_length notes_pdf gunicorn_timeout_s worker_class threads same_filename
+# Deployed configuration (sync, 4 workers, 30 s), calibrated mock
+e1-quest 1 quest notes_1p.pdf 30 sync 1 0
+e1-quest 5 quest notes_1p.pdf 30 sync 1 0
+e1-quest 10 quest notes_1p.pdf 30 sync 1 0
+e1-odyssey 1 odyssey notes_1p.pdf 30 sync 1 0
+e1-odyssey 5 odyssey notes_1p.pdf 30 sync 1 0
+e1-odyssey 10 odyssey notes_1p.pdf 30 sync 1 0
+e1-saga 1 saga notes_1p.pdf 30 sync 1 0
+e1-saga 5 saga notes_1p.pdf 30 sync 1 0
+e1-saga 10 saga notes_1p.pdf 30 sync 1 0
+e1-quest-10p 5 quest notes_10p.pdf 30 sync 1 0
+e1-quest-50p 5 quest notes_50p.pdf 30 sync 1 0
+e1-samefile-quest 10 quest notes_1p.pdf 30 sync 1 1
+# Design variant: threaded workers
+e1-gthread-quest 5 quest notes_1p.pdf 30 gthread 8 0
+e1-gthread-quest 10 quest notes_1p.pdf 30 gthread 8 0
+e1-gthread-quest 20 quest notes_1p.pdf 30 gthread 8 0
+# Design variant: time limit set from measured generation time
+e1-t300-odyssey 10 odyssey notes_1p.pdf 300 sync 1 0
+e1-t300-saga 10 saga notes_1p.pdf 300 sync 1 0

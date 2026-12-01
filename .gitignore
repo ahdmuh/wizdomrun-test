@@ -5,3 +5,7 @@ __pycache__/
 .venv/
 loadgen/notes/
 results/adhoc/
+
+# macOS client experiment build (scripts in vendor/wizdomrun/unity/Assets/Scripts/Perf)
+perf-build/
+vendor/wizdomrun/unity/Assets/Firebase/

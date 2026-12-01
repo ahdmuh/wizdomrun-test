@@ -13,6 +13,8 @@ EOF
 
 exec gunicorn \
   -w "${GUNICORN_WORKERS:-4}" \
+  -k "${GUNICORN_WORKER_CLASS:-sync}" \
+  --threads "${GUNICORN_THREADS:-1}" \
   --timeout "${GUNICORN_TIMEOUT:-30}" \
   -b 0.0.0.0:5000 \
   --access-logfile - \

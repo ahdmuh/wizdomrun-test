@@ -5,7 +5,7 @@ name: wizdomrun-perf
 services:
   db:
     image: postgres:16
-    restart: unless-stopped
+    restart: "no"
     environment:
       POSTGRES_USER: wizdom
       POSTGRES_PASSWORD: wizdom
@@ -31,10 +31,11 @@ services:
     build:
       context: ../services/mockllm
       dockerfile: ../../.docker/mockllm.Dockerfile
-    restart: unless-stopped
+    restart: "no"
     environment:
-      # Seconds per call, plus seconds per 1,000 prompt characters
+      # Seconds per call, plus seconds per question asked and per 1,000 prompt characters
       MOCK_DELAY_S: ${MOCK_DELAY_S:-3}
+      MOCK_DELAY_PER_QUESTION_S: ${MOCK_DELAY_PER_QUESTION_S:-0}
       MOCK_DELAY_PER_KCHAR_S: ${MOCK_DELAY_PER_KCHAR_S:-0}
     cpus: 1
     mem_limit: 256m
@@ -45,7 +46,7 @@ services:
       dockerfile: ../../.docker/backend.Dockerfile
       additional_contexts:
         docker: .
-    restart: unless-stopped
+    restart: "no"
     depends_on:
       db:
         condition: service_healthy
@@ -68,6 +69,9 @@ services:
       # Production values
       GUNICORN_WORKERS: ${GUNICORN_WORKERS:-4}
       GUNICORN_TIMEOUT: ${GUNICORN_TIMEOUT:-30}
+      # Design variant: gthread with N threads per worker (production is sync)
+      GUNICORN_WORKER_CLASS: ${GUNICORN_WORKER_CLASS:-sync}
+      GUNICORN_THREADS: ${GUNICORN_THREADS:-1}
     cpus: ${BACKEND_CPUS:-4}
     mem_limit: ${BACKEND_MEMORY:-3g}
     # Backend only, on BIND_ADDR
